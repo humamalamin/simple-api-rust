@@ -72,3 +72,34 @@ impl IntoResponse for AppError {
 }
 
 pub type AppResponse<T> = Result<T, AppError>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::response::IntoResponse;
+    use serde_json::Value;
+    use axum::body;
+
+    #[tokio::test]
+    async fn validation_error_should_return_400() {
+        let mut errors = ValidationErrors::new();
+        errors.add("name", validator::ValidationError::new("invalid"));
+        let err = AppError::Validation(errors);
+
+        let response = err.into_response();
+
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+        let body = response.into_body();
+        let bytes = body::to_bytes(body, 1024 * 1024).await.unwrap();
+        let json: Value = serde_json::from_slice(&bytes).unwrap();
+
+        assert!(json.get("error").is_some());
+    }
+
+    #[test]
+    fn not_found_error_should_return_404() {
+        let response = AppError::NotFound.into_response();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+}

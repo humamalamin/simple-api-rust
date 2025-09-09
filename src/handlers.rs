@@ -13,7 +13,7 @@ use axum::{
 
 use sqlx::PgPool;
 use uuid::Uuid;
-type DbPool = State<PgPool>;
+type DbPool = PgPool;
 
 pub async fn create_item(
     State(pool): State<DbPool>,
@@ -29,7 +29,7 @@ pub async fn create_item(
         payload.name,
         payload.description
     )
-    .fetch_one(&*pool)
+    .fetch_one(&pool)
     .await?;
 
     Ok((StatusCode::CREATED, Json(item)))
@@ -44,7 +44,7 @@ pub async fn get_item_list(
         SELECT * FROM items ORDER BY created_at DESC;
         "#
     )
-    .fetch_all(&*pool)
+    .fetch_all(&pool)
     .await?;
 
     Ok((StatusCode::OK, Json(items)))
@@ -62,7 +62,7 @@ pub async fn get_item_by_id(
         "#,
         id
     )
-    .fetch_optional(&*pool)
+    .fetch_optional(&pool)
     .await?;
 
     Ok((StatusCode::OK, Json(item)))
@@ -82,7 +82,7 @@ pub async fn update_item_by_id(
         "#,
         id
     )
-    .fetch_optional(&*pool)
+    .fetch_optional(&pool)
     .await?;
 
     let existing_item = match existing_item {
@@ -104,7 +104,7 @@ pub async fn update_item_by_id(
         updated_description,
         id
     )
-    .fetch_one(&*pool)
+    .fetch_one(&pool)
     .await?;
 
     Ok((StatusCode::OK, Json(updated_item)))
@@ -120,7 +120,7 @@ pub async fn delete_item_by_id(
         "#,
         id
     )
-    .execute(&*pool)
+    .execute(&pool)
     .await?;
 
     if result.rows_affected() == 0 {

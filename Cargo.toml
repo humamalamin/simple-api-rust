@@ -17,4 +17,10 @@ uuid = {version = "1.13", features = ["v4", "serde" ]}
 chrono = {version = "0.4", features = ["serde"]}
 anyhow = "1.0"
 thiserror = "1.0"
+utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
 validator = {version = "0.16", features = ["derive"]}
+
+[dev-dependencies]
+tokio-test = "0.4"
+sqlx = { version = "0.8", features = ["runtime-tokio-native-tls", "postgres", "macros", "chrono", "uuid", "json", "migrate"] }
+serial_test = "2"

@@ -48,3 +48,64 @@ pub struct UpdateItemPayload {
     #[validate(length(max = 1000, message = "Description must be less than 1000 characters"))]
     pub description: Option<String>,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validate_create_item_payload_valid() {
+        let payload = CreateItemPayload {
+            name: "Product Valid".to_string(),
+            description: Some("Description Valid".to_string()),
+        };
+
+        let result = payload.validate();
+        assert!(result.is_ok(), "payload valid");
+    }
+
+    #[test]
+    fn validate_create_item_payload_invalid() {
+        let payload = CreateItemPayload {
+            name: "".to_string(),
+            description: Some("Description Valid".to_string()),
+        };
+
+        let result = payload.validate();
+        assert!(result.is_err(), "payload invalid");
+        let errors = result.err().unwrap();
+        assert!(errors.field_errors().contains_key("name"));
+    }
+
+    #[test]
+    fn validate_create_item_payload_dangerous_chars() {
+        let payload = CreateItemPayload {
+            name: "<script>alert('Hello')</script>".to_string(),
+            description: Some("Description Valid".to_string()),
+        };
+
+        let result = payload.validate();
+        assert!(result.is_err(), "karakter berbahaya");
+        let errors = result.err().unwrap();
+        assert!(errors.field_errors().contains_key("name"));
+    }
+
+    #[test]
+    fn validate_update_item_optional_rules() {
+        let payload = UpdateItemPayload {
+            name: Some("".to_string()),
+            description: None,
+        };
+
+        let result = payload.validate();
+        assert!(result.is_err(), "name kosong pada update item");
+
+        let payload_ok = UpdateItemPayload{
+            name: None,
+            description: Some("Ok".to_string()),
+        };
+
+        assert!(payload_ok.validate().is_ok());
+    }
+
+}

@@ -36,7 +36,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/items", post(handlers::create_item))
         .route("/items/{id}", put(handlers::update_item_by_id))
         .route("/items/{id}", delete(handlers::delete_item_by_id))
-        .with_state(axum::extract::State(pool))
+        .with_state(pool)
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(DefaultMakeSpan::new().include_headers(true)),
